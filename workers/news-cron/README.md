@@ -1,3 +1,10 @@
+# 已停用（2026-12-07）
+
+`/news/` 已迁到 **https://market.alphta.com/#news**（由 `market-cron` 触发 `Alphta/market` 的 `daily.yml`），
+博客不再生成新闻页。本 Worker 与它使用的 `Blog-news Timed` 令牌都已停用/删除，代码留档备查。
+
+---
+
 # news-cron：每小时自动重建 /news/ 页面
 
 ## 为什么需要它

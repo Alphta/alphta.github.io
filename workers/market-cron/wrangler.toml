@@ -1,0 +1,17 @@
+name = "market-cron"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Cloudflare 的 cron 用 UTC：11:35 UTC = 19:35 北京，13:35 UTC = 21:35 北京
+[triggers]
+crons = ["35 11 * * 1-5", "35 13 * * 1-5"]
+
+# workers.dev 在部分网络下不可达，挂到自己的域名上
+[[routes]]
+pattern = "cron.alphta.com"
+custom_domain = true
+
+[vars]
+REPO = "Alphta/market"
+WORKFLOW = "daily.yml"
+REF = "main"

@@ -8,7 +8,7 @@ on:
     - cron: '7 * * * *'
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -22,6 +22,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install book sync dependencies
+        run: python -m pip install -r scripts/requirements-books.txt
+      - name: Sync Douban bookshelf
+        id: books-sync
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python scripts/fetch_douban_books.py
+      - name: Commit updated bookshelf data
+        if: ${{ steps.books-sync.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          if [ -z "$(git status --porcelain -- data/books.json static/images/books)" ]; then
+            echo "No bookshelf changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/books.json static/images/books
+          git commit -m "chore(books): 同步豆瓣「读过」书单"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && break
+            sleep 5
+          done
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5

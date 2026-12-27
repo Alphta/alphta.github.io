@@ -11,8 +11,9 @@
     {{/* 卡片用 div，避免 <a> 嵌套 <a>（书名/封面/书评各自是链接） */}}
     <div class="book-card">
         <a class="book-cover" href="{{ $url }}" target="_blank" rel="noopener">
-            {{- with .cover_local -}}
-            <img src="{{ . }}" alt="{{ $title }}" loading="lazy" />
+            {{- $img := .cover_local | default .cover -}}
+            {{- with $img -}}
+            <img src="{{ . }}" alt="{{ $title }}" loading="lazy" referrerpolicy="no-referrer" />
             {{- end -}}
         </a>
         <div class="book-info">
